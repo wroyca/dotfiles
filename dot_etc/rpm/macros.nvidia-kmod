@@ -1,0 +1,28 @@
+# Force akmods to build the proprietary NVIDIA kernel module.
+#
+# By default, the RPM Fusion akmod-nvidia package determines which
+# kernel module to build based on the GPU present on the system.
+# In particular, if the GPU is of the Turing generation or newer,
+# we end up with the open kernel module.
+#
+# Note that at no point did we opt into using the open kernel module.
+# It is somewhat questionable for a packaging change to silently
+# switch an existing installation to a different kernel module,
+# especially when the two have different runtime characteristics.
+#
+# In our case, the difference that matters has to do with the GSP
+# firmware (see modprobe.d/nvidia-gsp.conf). The open kernel module
+# requires this firmware to operate and silently ignores the
+# NVreg_EnableGpuFirmware=0 setting. So we can end up running with
+# the GSP firmware enabled in spite of having explicitly disabled it
+# in our configuration.
+#
+# It turns out we can disable the detection logic in the RPM spec,
+# in which case akmods builds the proprietary kernel module, which
+# honors the above setting.
+#
+# @@ Perhaps revisit this once the GSP-related issues are resolved.
+#    Though it would still be preferable for the choice of kernel
+#    module to be an explicit one.
+#
+%_without_kmod_nvidia_detect 1
